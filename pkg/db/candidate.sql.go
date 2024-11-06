@@ -12,7 +12,7 @@ import (
 
 const createCandidate = `-- name: CreateCandidate :one
 INSERT INTO candidate (id, name, election_id)
-VALUES (?, ?, ?) RETURNING id, name, election_id
+VALUES (?, ?, ?) RETURNING id, name, election_id, created, updated, deleted
 `
 
 type CreateCandidateParams struct {
@@ -24,7 +24,14 @@ type CreateCandidateParams struct {
 func (q *Queries) CreateCandidate(ctx context.Context, arg CreateCandidateParams) (Candidate, error) {
 	row := q.db.QueryRowContext(ctx, createCandidate, arg.ID, arg.Name, arg.ElectionID)
 	var i Candidate
-	err := row.Scan(&i.ID, &i.Name, &i.ElectionID)
+	err := row.Scan(
+		&i.ID,
+		&i.Name,
+		&i.ElectionID,
+		&i.Created,
+		&i.Updated,
+		&i.Deleted,
+	)
 	return i, err
 }
 
@@ -39,19 +46,26 @@ func (q *Queries) DeleteCandidate(ctx context.Context, id string) error {
 }
 
 const getCandidate = `-- name: GetCandidate :one
-SELECT id, name, election_id FROM candidate
+SELECT id, name, election_id, created, updated, deleted FROM candidate
 WHERE id = ?
 `
 
 func (q *Queries) GetCandidate(ctx context.Context, id string) (Candidate, error) {
 	row := q.db.QueryRowContext(ctx, getCandidate, id)
 	var i Candidate
-	err := row.Scan(&i.ID, &i.Name, &i.ElectionID)
+	err := row.Scan(
+		&i.ID,
+		&i.Name,
+		&i.ElectionID,
+		&i.Created,
+		&i.Updated,
+		&i.Deleted,
+	)
 	return i, err
 }
 
 const getCandidatesByElection = `-- name: GetCandidatesByElection :many
-SELECT id, name, election_id FROM candidate
+SELECT id, name, election_id, created, updated, deleted FROM candidate
 WHERE election_id = ?
 ORDER BY name
 `
@@ -65,7 +79,14 @@ func (q *Queries) GetCandidatesByElection(ctx context.Context, electionID sql.Nu
 	var items []Candidate
 	for rows.Next() {
 		var i Candidate
-		if err := rows.Scan(&i.ID, &i.Name, &i.ElectionID); err != nil {
+		if err := rows.Scan(
+			&i.ID,
+			&i.Name,
+			&i.ElectionID,
+			&i.Created,
+			&i.Updated,
+			&i.Deleted,
+		); err != nil {
 			return nil, err
 		}
 		items = append(items, i)
@@ -80,7 +101,7 @@ func (q *Queries) GetCandidatesByElection(ctx context.Context, electionID sql.Nu
 }
 
 const listCandidates = `-- name: ListCandidates :many
-SELECT id, name, election_id FROM candidate
+SELECT id, name, election_id, created, updated, deleted FROM candidate
 ORDER BY name
 LIMIT ? OFFSET ?
 `
@@ -99,7 +120,14 @@ func (q *Queries) ListCandidates(ctx context.Context, arg ListCandidatesParams) 
 	var items []Candidate
 	for rows.Next() {
 		var i Candidate
-		if err := rows.Scan(&i.ID, &i.Name, &i.ElectionID); err != nil {
+		if err := rows.Scan(
+			&i.ID,
+			&i.Name,
+			&i.ElectionID,
+			&i.Created,
+			&i.Updated,
+			&i.Deleted,
+		); err != nil {
 			return nil, err
 		}
 		items = append(items, i)
@@ -117,7 +145,7 @@ const updateCandidate = `-- name: UpdateCandidate :one
 UPDATE candidate
 SET name = ?, election_id = ?
 WHERE id = ?
-RETURNING id, name, election_id
+RETURNING id, name, election_id, created, updated, deleted
 `
 
 type UpdateCandidateParams struct {
@@ -129,6 +157,13 @@ type UpdateCandidateParams struct {
 func (q *Queries) UpdateCandidate(ctx context.Context, arg UpdateCandidateParams) (Candidate, error) {
 	row := q.db.QueryRowContext(ctx, updateCandidate, arg.Name, arg.ElectionID, arg.ID)
 	var i Candidate
-	err := row.Scan(&i.ID, &i.Name, &i.ElectionID)
+	err := row.Scan(
+		&i.ID,
+		&i.Name,
+		&i.ElectionID,
+		&i.Created,
+		&i.Updated,
+		&i.Deleted,
+	)
 	return i, err
 }

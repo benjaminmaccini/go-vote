@@ -26,7 +26,7 @@ func TestRankedChoice(t *testing.T) {
 		charlie,
 	}
 	election := new(RankedChoice)
-	err := election.Init(candidates, q)
+	_, err := election.Init(candidates, q)
 	assert.Equal(t, err, nil, "")
 
 	voter := Voter{ID: GetStringUUIDv7()}
@@ -137,7 +137,7 @@ func TestRankedChoiceBadVotes(t *testing.T) {
 		charlie,
 	}
 	election := new(RankedChoice)
-	err := election.Init(candidates, q)
+	_, err := election.Init(candidates, q)
 	assert.Equal(t, err, nil, "")
 
 	// All candidates accounted for

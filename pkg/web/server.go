@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"time"
 
+	"git.sr.ht/~bmaccini/go-vote/pkg/db"
 	"git.sr.ht/~bmaccini/go-vote/pkg/protocol"
 	. "git.sr.ht/~bmaccini/go-vote/pkg/utils"
 
@@ -13,14 +14,16 @@ import (
 )
 
 type Server struct {
-	Server   *http.Server
-	Router   *chi.Mux
-	Election protocol.Protocol
+	Server    *http.Server
+	Router    *chi.Mux
+	Elections map[string]protocol.Protocol
+	Queries   *db.Queries
 }
 
-func CreateNewServer(election protocol.Protocol, port string) *Server {
+func CreateNewServer(elections map[string]protocol.Protocol, port string, dbName string) *Server {
 	s := &Server{
-		Election: election,
+		Elections: elections,
+		Queries:   db.InitDB(dbName),
 	}
 	s.Router = chi.NewRouter()
 	server := http.Server{
@@ -33,12 +36,12 @@ func CreateNewServer(election protocol.Protocol, port string) *Server {
 }
 
 // Given a port start a web server on the port
-func Init(p string, e protocol.Protocol) error {
-	s := CreateNewServer(e, fmt.Sprintf(":%s", p))
+func Init(p string, elections map[string]protocol.Protocol, dbName string) error {
+	s := CreateNewServer(elections, fmt.Sprintf(":%s", p), dbName)
 	s.RegisterHandlers()
 
 	// Launch the server on the specified port
-	Logger.Info("Election server is live.", "electionId", e.GetID(), "port", p)
+	Logger.Info("Election server is live.", "port", p, "elections", elections)
 	err := s.Server.ListenAndServe()
 	if err != nil {
 		return err
@@ -47,7 +50,7 @@ func Init(p string, e protocol.Protocol) error {
 }
 
 func (s *Server) RegisterHandlers() {
-	base := "/" + s.Election.GetID()
+	base := "/"
 
 	// Add middleware
 	s.Router.Use(middleware.Logger)
@@ -56,15 +59,8 @@ func (s *Server) RegisterHandlers() {
 	s.Router.Use(middleware.Heartbeat(base + "/healthcheck"))
 	s.Router.Use(middleware.Recoverer)
 
-	// Voting
-	voteRouter := chi.NewRouter()
-	voteRouter.Post("/", s.CastVote)
-
-	// ElectionResults
-	electionResultsRouter := chi.NewRouter()
-	electionResultsRouter.Get("/{electionId}", s.GetElectionResults)
-
-	// Mount to the base router
-	s.Router.Mount("/vote", voteRouter)
-	s.Router.Mount("/results", electionResultsRouter)
+	s.Router.Get("/{electionID}", s.GetElection)
+	s.Router.Get("/elections", s.GetElection)
+	s.Router.Get("/{electionID}/results", s.GetElectionResults)
+	s.Router.Post("/{electionID}/vote", s.CastVote)
 }

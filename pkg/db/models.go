@@ -13,11 +13,20 @@ type Candidate struct {
 	ID         string         `json:"id"`
 	Name       string         `json:"name"`
 	ElectionID sql.NullString `json:"election_id"`
+	Created    time.Time      `json:"created"`
+	Updated    time.Time      `json:"updated"`
+	Deleted    sql.NullTime   `json:"deleted"`
 }
 
 type Election struct {
-	ID   string `json:"id"`
-	Name string `json:"name"`
+	ID       string       `json:"id"`
+	Name     string       `json:"name"`
+	Start    string       `json:"start"`
+	End      string       `json:"end"`
+	Protocol string       `json:"protocol"`
+	Created  time.Time    `json:"created"`
+	Updated  time.Time    `json:"updated"`
+	Deleted  sql.NullTime `json:"deleted"`
 }
 
 type ElectionResult struct {
@@ -27,6 +36,9 @@ type ElectionResult struct {
 	TotalVotes     sql.NullInt64   `json:"total_votes"`
 	VotePercentage sql.NullFloat64 `json:"vote_percentage"`
 	Rank           sql.NullInt64   `json:"rank"`
+	Created        time.Time       `json:"created"`
+	Updated        time.Time       `json:"updated"`
+	Deleted        sql.NullTime    `json:"deleted"`
 }
 
 type SchemaMigrations struct {
@@ -40,9 +52,15 @@ type Vote struct {
 	Rank        sql.NullInt64 `json:"rank"`
 	Timestamp   time.Time     `json:"timestamp"`
 	VoterID     string        `json:"voter_id"`
+	Created     time.Time     `json:"created"`
+	Updated     time.Time     `json:"updated"`
+	Deleted     sql.NullTime  `json:"deleted"`
 }
 
 type Voter struct {
-	ID  string         `json:"id"`
-	Zip sql.NullString `json:"zip"`
+	ID      string         `json:"id"`
+	Zip     sql.NullString `json:"zip"`
+	Created time.Time      `json:"created"`
+	Updated time.Time      `json:"updated"`
+	Deleted sql.NullTime   `json:"deleted"`
 }

@@ -1,6 +1,8 @@
 package web
 
 import (
+	"time"
+
 	"git.sr.ht/~bmaccini/go-vote/pkg/protocol"
 )
 
@@ -17,4 +19,25 @@ type ElectionResultsRequest struct {
 
 type ElectionResultsRepsonse struct {
 	ElectionResults map[string]float64 `json:"results"`
+}
+
+type GetElectionRequest struct {
+	ElectionId string `json:"electionId"`
+}
+
+type GetElectionResponse struct {
+	ElectionId string               `json:"electionId"`
+	Start      time.Time            `json:"start"`
+	End        time.Time            `json:"end"`
+	Name       string               `json:"name"`
+	Protocol   protocol.Protocol    `json:"protocol"`
+	Candidates []protocol.Candidate `json:"candidates"`
+}
+
+type GetCurrentElectionsRequest struct {
+	ProtocolName string `json:"protocolName"`
+}
+
+type GetCurrentElectionsResponse struct {
+	ElectionIds []string `json:"electionIds"`
 }

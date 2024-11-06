@@ -10,19 +10,37 @@ import (
 )
 
 const createElection = `-- name: CreateElection :one
-INSERT INTO election (id, name)
-VALUES (?, ?) RETURNING id, name
+INSERT INTO election (id, name, protocol, start, end)
+VALUES (?, ?, ?, ?, ?) RETURNING id, name, start, "end", protocol, created, updated, deleted
 `
 
 type CreateElectionParams struct {
-	ID   string `json:"id"`
-	Name string `json:"name"`
+	ID       string `json:"id"`
+	Name     string `json:"name"`
+	Protocol string `json:"protocol"`
+	Start    string `json:"start"`
+	End      string `json:"end"`
 }
 
 func (q *Queries) CreateElection(ctx context.Context, arg CreateElectionParams) (Election, error) {
-	row := q.db.QueryRowContext(ctx, createElection, arg.ID, arg.Name)
+	row := q.db.QueryRowContext(ctx, createElection,
+		arg.ID,
+		arg.Name,
+		arg.Protocol,
+		arg.Start,
+		arg.End,
+	)
 	var i Election
-	err := row.Scan(&i.ID, &i.Name)
+	err := row.Scan(
+		&i.ID,
+		&i.Name,
+		&i.Start,
+		&i.End,
+		&i.Protocol,
+		&i.Created,
+		&i.Updated,
+		&i.Deleted,
+	)
 	return i, err
 }
 
@@ -36,8 +54,58 @@ func (q *Queries) DeleteElection(ctx context.Context, id string) error {
 	return err
 }
 
+const getCurrentElections = `-- name: GetCurrentElections :many
+SELECT id FROM election
+WHERE DATETIME('now') BETWEEN start AND end
+ORDER BY name
+`
+
+func (q *Queries) GetCurrentElections(ctx context.Context) ([]string, error) {
+	rows, err := q.db.QueryContext(ctx, getCurrentElections)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []string
+	for rows.Next() {
+		var id string
+		if err := rows.Scan(&id); err != nil {
+			return nil, err
+		}
+		items = append(items, id)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const getElection = `-- name: GetElection :one
+SELECT id, name, start, "end", protocol, created, updated, deleted FROM election
+WHERE id = ?
+`
+
+func (q *Queries) GetElection(ctx context.Context, id string) (Election, error) {
+	row := q.db.QueryRowContext(ctx, getElection, id)
+	var i Election
+	err := row.Scan(
+		&i.ID,
+		&i.Name,
+		&i.Start,
+		&i.End,
+		&i.Protocol,
+		&i.Created,
+		&i.Updated,
+		&i.Deleted,
+	)
+	return i, err
+}
+
 const listElections = `-- name: ListElections :many
-SELECT id, name FROM election
+SELECT id, name, start, "end", protocol, created, updated, deleted FROM election
 ORDER BY name
 LIMIT ? OFFSET ?
 `
@@ -56,7 +124,16 @@ func (q *Queries) ListElections(ctx context.Context, arg ListElectionsParams) ([
 	var items []Election
 	for rows.Next() {
 		var i Election
-		if err := rows.Scan(&i.ID, &i.Name); err != nil {
+		if err := rows.Scan(
+			&i.ID,
+			&i.Name,
+			&i.Start,
+			&i.End,
+			&i.Protocol,
+			&i.Created,
+			&i.Updated,
+			&i.Deleted,
+		); err != nil {
 			return nil, err
 		}
 		items = append(items, i)
@@ -72,19 +149,37 @@ func (q *Queries) ListElections(ctx context.Context, arg ListElectionsParams) ([
 
 const updateElection = `-- name: UpdateElection :one
 UPDATE election
-SET name = ?
+SET name = ?, start = ?, end = ?, protocol = ?
 WHERE id = ?
-RETURNING id, name
+RETURNING id, name, start, "end", protocol, created, updated, deleted
 `
 
 type UpdateElectionParams struct {
-	Name string `json:"name"`
-	ID   string `json:"id"`
+	Name     string `json:"name"`
+	Start    string `json:"start"`
+	End      string `json:"end"`
+	Protocol string `json:"protocol"`
+	ID       string `json:"id"`
 }
 
 func (q *Queries) UpdateElection(ctx context.Context, arg UpdateElectionParams) (Election, error) {
-	row := q.db.QueryRowContext(ctx, updateElection, arg.Name, arg.ID)
+	row := q.db.QueryRowContext(ctx, updateElection,
+		arg.Name,
+		arg.Start,
+		arg.End,
+		arg.Protocol,
+		arg.ID,
+	)
 	var i Election
-	err := row.Scan(&i.ID, &i.Name)
+	err := row.Scan(
+		&i.ID,
+		&i.Name,
+		&i.Start,
+		&i.End,
+		&i.Protocol,
+		&i.Created,
+		&i.Updated,
+		&i.Deleted,
+	)
 	return i, err
 }

@@ -13,7 +13,7 @@ import (
 
 const createVote = `-- name: CreateVote :one
 INSERT INTO vote (id, candidate_id, rank, timestamp, voter_id, election_id)
-VALUES (?, ?, ?, ?, ?, ?) RETURNING id, election_id, candidate_id, rank, timestamp, voter_id
+VALUES (?, ?, ?, ?, ?, ?) RETURNING id, election_id, candidate_id, rank, timestamp, voter_id, created, updated, deleted
 `
 
 type CreateVoteParams struct {
@@ -42,6 +42,9 @@ func (q *Queries) CreateVote(ctx context.Context, arg CreateVoteParams) (Vote, e
 		&i.Rank,
 		&i.Timestamp,
 		&i.VoterID,
+		&i.Created,
+		&i.Updated,
+		&i.Deleted,
 	)
 	return i, err
 }
@@ -57,7 +60,7 @@ func (q *Queries) DeleteVote(ctx context.Context, id string) error {
 }
 
 const listVotes = `-- name: ListVotes :many
-SELECT id, election_id, candidate_id, rank, timestamp, voter_id FROM vote
+SELECT id, election_id, candidate_id, rank, timestamp, voter_id, created, updated, deleted FROM vote
 ORDER BY rank ASC, timestamp DESC
 LIMIT ? OFFSET ?
 `
@@ -83,6 +86,9 @@ func (q *Queries) ListVotes(ctx context.Context, arg ListVotesParams) ([]Vote, e
 			&i.Rank,
 			&i.Timestamp,
 			&i.VoterID,
+			&i.Created,
+			&i.Updated,
+			&i.Deleted,
 		); err != nil {
 			return nil, err
 		}
@@ -101,7 +107,7 @@ const updateVote = `-- name: UpdateVote :one
 UPDATE vote
 SET candidate_id = ?, rank = ?, timestamp = ?, voter_id = ?, election_id = ?
 WHERE id = ?
-RETURNING id, election_id, candidate_id, rank, timestamp, voter_id
+RETURNING id, election_id, candidate_id, rank, timestamp, voter_id, created, updated, deleted
 `
 
 type UpdateVoteParams struct {
@@ -130,6 +136,9 @@ func (q *Queries) UpdateVote(ctx context.Context, arg UpdateVoteParams) (Vote, e
 		&i.Rank,
 		&i.Timestamp,
 		&i.VoterID,
+		&i.Created,
+		&i.Updated,
+		&i.Deleted,
 	)
 	return i, err
 }

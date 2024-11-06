@@ -6,7 +6,13 @@ info:
   version: 0.1.0
 
 paths:
-  /vote:
+  /{electionId}/vote:
+    parameters:
+      - name: electionId
+        in: path
+        required: true
+        schema:
+          type: string
     post:
       summary: Cast a vote
       requestBody:
@@ -25,7 +31,7 @@ paths:
         "500":
           description: Internal server error
 
-  /results/{electionId}:
+  /{electionId}/results:
     get:
       summary: Get election results
       parameters:
@@ -41,6 +47,45 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ElectionResultsResponse"
+        "500":
+          description: Internal server error
+
+  /{electionId}:
+    parameters:
+      - name: electionId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      summary: Get info on the election
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GetElectionRequest"
+      responses:
+        "200":
+          description: Returns the current election info
+        "500":
+          description: Internal server error
+
+  /elections:
+    get:
+      summary: Get current elections
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: string
+                description: List of current election IDs
+        "400":
+          description: Invalid request
         "500":
           description: Internal server error
 
@@ -72,6 +117,34 @@ components:
           type: string
         election_id:
           type: string
+
+    ElectionInfo:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        start_date:
+          type: string
+          format: date-time
+        end_date:
+          type: string
+          format: date-time
+        candidates:
+          type: array
+          items:
+            $ref: "#/components/schemas/Candidate"
+        status:
+          type: string
+          enum: [upcoming, active, completed]
+
+    GetCurrentElectionsRequest:
+      type: object
+      properties: {}
+      description: Empty request body
 
     VoteRequest:
       type: object

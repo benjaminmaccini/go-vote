@@ -24,7 +24,7 @@ func TestSimpleMajority(t *testing.T) {
 		bob,
 	}
 	election := new(SimpleMajority)
-	err := election.Init(candidates, q)
+	_, err := election.Init(candidates, q)
 	assert.Equal(t, err, nil, "")
 
 	q.CreateVoter(context.Background(), db.CreateVoterParams{ID: "one"})
@@ -78,7 +78,7 @@ func TestSimpleMajorityValidate(t *testing.T) {
 		bob,
 	}
 	election := new(SimpleMajority)
-	err := election.Init(candidates, q)
+	_, err := election.Init(candidates, q)
 	assert.Equal(t, err, nil, "")
 
 	// Multiple vote in the payload

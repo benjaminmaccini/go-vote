@@ -1,6 +1,8 @@
 package protocol
 
 import (
+	"time"
+
 	"git.sr.ht/~bmaccini/go-vote/pkg/db"
 )
 
@@ -11,8 +13,20 @@ type Candidate struct {
 }
 
 type Election struct {
-	ID   string `json:"id"`
-	Name string `json:"name"`
+	ID       string    `json:"id"`
+	Name     string    `json:"name"`
+	Protocol string    `json:"protocol"`
+	Start    time.Time `json:"start"`
+	End      time.Time `json:"end"`
+}
+
+type ElectionInfo struct {
+	ID         string      `json:"id"`
+	Name       string      `json:"name"`
+	Candidates []Candidate `json:"candidates"`
+	Protocol   string      `json:"protocol"`
+	Start      time.Time   `json:"start"`
+	End        time.Time   `json:"end"`
 }
 
 type ElectionResult struct {
@@ -43,11 +57,12 @@ var ProtocolCommandMap = map[string]Protocol{
 }
 
 type Protocol interface {
-	Init([]Candidate, *db.Queries) error
-	Cast([]Vote) error                    // Cast a list of votes
-	GetID() string                        // Get the ID
-	SetID(string)                         // Set the ID
-	Results() (map[string]float64, error) // Compute the candidate's totals
-	ValidateVote([]Vote) (bool, error)    // Return if a cast vote is valid
-	ValidateVoter(Voter) (bool, error)    // Return if a voter is eligible to vote
+	Init([]Candidate, *db.Queries) (string, error) // Initialize the election, return the id
+	Cast([]Vote) error                             // Cast a list of votes
+	GetID() string                                 // Get the ID
+	SetID(string)                                  // Set the ID
+	Results() (map[string]float64, error)          // Compute the candidate's totals
+	ValidateVote([]Vote) (bool, error)             // Return if a cast vote is valid
+	ValidateVoter(Voter) (bool, error)             // Return if a voter is eligible to vote
+	GetInfo() (ElectionInfo, error)                // Get the election information including candidates and metadata
 }

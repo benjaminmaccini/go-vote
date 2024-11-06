@@ -1,0 +1,10 @@
+[
+  {
+    "protocolName": "simpleMajority",
+    "candidateNames": ["alice", "bob"]
+  },
+  {
+    "protocolName": "rankedChoice",
+    "candidateNames": ["alice", "bob", "charlie", "dysha"]
+  }
+]

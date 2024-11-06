@@ -7,7 +7,8 @@ import (
 )
 
 var (
-	ROOT_DIR = filepath.Dir("../../..")
+	ROOT_DIR        = filepath.Dir("../../..")
+	DATETIME_FORMAT = "%Y-%m-%dT%H:%M:%fZ"
 )
 
 func GetStringUUIDv7() string {

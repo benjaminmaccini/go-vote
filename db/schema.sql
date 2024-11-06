@@ -1,17 +1,29 @@
 CREATE TABLE IF NOT EXISTS "schema_migrations" (version varchar(128) primary key);
 CREATE TABLE election (
     id TEXT PRIMARY KEY,
-    name TEXT NOT NULL
+    name TEXT NOT NULL,
+    start TEXT NOT NULL,
+    end TEXT NOT NULL,
+    protocol TEXT NOT NULL,
+    created DATETIME NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+    updated DATETIME NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+    deleted DATETIME
 );
 CREATE TABLE candidate (
     id TEXT PRIMARY KEY,
     name TEXT NOT NULL,
     election_id TEXT,
+    created DATETIME NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+    updated DATETIME NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+    deleted DATETIME,
     FOREIGN KEY (election_id) REFERENCES election(id)
 );
 CREATE TABLE voter (
     id TEXT PRIMARY KEY,
-    zip TEXT
+    zip TEXT,
+    created DATETIME NOT NULL,
+    updated DATETIME NOT NULL,
+    deleted DATETIME
 );
 CREATE TABLE vote (
     id TEXT PRIMARY KEY,
@@ -20,6 +32,9 @@ CREATE TABLE vote (
     rank INTEGER,
     timestamp DATETIME NOT NULL,
     voter_id TEXT NOT NULL,
+    created DATETIME NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+    updated DATETIME NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+    deleted DATETIME,
     FOREIGN KEY (election_id) REFERENCES election(id),
     FOREIGN KEY (candidate_id) REFERENCES candidate(id),
     FOREIGN KEY (voter_id) REFERENCES voter(id)
@@ -31,6 +46,9 @@ CREATE TABLE election_result (
     total_votes INTEGER,
     vote_percentage REAL,
     rank INTEGER,
+    created DATETIME NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+    updated DATETIME NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+    deleted DATETIME,
     FOREIGN KEY (election_id) REFERENCES election(id),
     FOREIGN KEY (candidate_id) REFERENCES candidate(id)
 );

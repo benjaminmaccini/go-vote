@@ -12,7 +12,7 @@ import (
 
 const createElectionResult = `-- name: CreateElectionResult :one
 INSERT INTO election_result (id, election_id, candidate_id, total_votes, vote_percentage, rank)
-VALUES (?, ?, ?, ?, ?, ?) RETURNING id, election_id, candidate_id, total_votes, vote_percentage, rank
+VALUES (?, ?, ?, ?, ?, ?) RETURNING id, election_id, candidate_id, total_votes, vote_percentage, rank, created, updated, deleted
 `
 
 type CreateElectionResultParams struct {
@@ -41,6 +41,9 @@ func (q *Queries) CreateElectionResult(ctx context.Context, arg CreateElectionRe
 		&i.TotalVotes,
 		&i.VotePercentage,
 		&i.Rank,
+		&i.Created,
+		&i.Updated,
+		&i.Deleted,
 	)
 	return i, err
 }
@@ -56,7 +59,7 @@ func (q *Queries) DeleteElectionResult(ctx context.Context, id string) error {
 }
 
 const listElectionResults = `-- name: ListElectionResults :many
-SELECT id, election_id, candidate_id, total_votes, vote_percentage, rank FROM election_result
+SELECT id, election_id, candidate_id, total_votes, vote_percentage, rank, created, updated, deleted FROM election_result
 ORDER BY rank ASC
 LIMIT ? OFFSET ?
 `
@@ -82,6 +85,9 @@ func (q *Queries) ListElectionResults(ctx context.Context, arg ListElectionResul
 			&i.TotalVotes,
 			&i.VotePercentage,
 			&i.Rank,
+			&i.Created,
+			&i.Updated,
+			&i.Deleted,
 		); err != nil {
 			return nil, err
 		}
@@ -100,7 +106,7 @@ const updateElectionResult = `-- name: UpdateElectionResult :one
 UPDATE election_result
 SET election_id = ?, candidate_id = ?, total_votes = ?, vote_percentage = ?, rank = ?
 WHERE id = ?
-RETURNING id, election_id, candidate_id, total_votes, vote_percentage, rank
+RETURNING id, election_id, candidate_id, total_votes, vote_percentage, rank, created, updated, deleted
 `
 
 type UpdateElectionResultParams struct {
@@ -129,6 +135,9 @@ func (q *Queries) UpdateElectionResult(ctx context.Context, arg UpdateElectionRe
 		&i.TotalVotes,
 		&i.VotePercentage,
 		&i.Rank,
+		&i.Created,
+		&i.Updated,
+		&i.Deleted,
 	)
 	return i, err
 }

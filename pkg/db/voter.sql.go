@@ -12,7 +12,7 @@ import (
 
 const createVoter = `-- name: CreateVoter :one
 INSERT INTO voter (id, zip)
-VALUES (?, ?) RETURNING id, zip
+VALUES (?, ?) RETURNING id, zip, created, updated, deleted
 `
 
 type CreateVoterParams struct {
@@ -23,7 +23,13 @@ type CreateVoterParams struct {
 func (q *Queries) CreateVoter(ctx context.Context, arg CreateVoterParams) (Voter, error) {
 	row := q.db.QueryRowContext(ctx, createVoter, arg.ID, arg.Zip)
 	var i Voter
-	err := row.Scan(&i.ID, &i.Zip)
+	err := row.Scan(
+		&i.ID,
+		&i.Zip,
+		&i.Created,
+		&i.Updated,
+		&i.Deleted,
+	)
 	return i, err
 }
 
@@ -38,7 +44,7 @@ func (q *Queries) DeleteVoter(ctx context.Context, id string) error {
 }
 
 const getVoterByIdIfVoted = `-- name: GetVoterByIdIfVoted :one
-SELECT voter.id, voter.zip
+SELECT voter.id, voter.zip, voter.created, voter.updated, voter.deleted
 FROM voter
 INNER JOIN vote ON voter.id = vote.voter_id
 WHERE voter.id = ? AND vote.election_id = ?
@@ -53,12 +59,18 @@ type GetVoterByIdIfVotedParams struct {
 func (q *Queries) GetVoterByIdIfVoted(ctx context.Context, arg GetVoterByIdIfVotedParams) (Voter, error) {
 	row := q.db.QueryRowContext(ctx, getVoterByIdIfVoted, arg.ID, arg.ElectionID)
 	var i Voter
-	err := row.Scan(&i.ID, &i.Zip)
+	err := row.Scan(
+		&i.ID,
+		&i.Zip,
+		&i.Created,
+		&i.Updated,
+		&i.Deleted,
+	)
 	return i, err
 }
 
 const listVoters = `-- name: ListVoters :many
-SELECT id, zip FROM voter
+SELECT id, zip, created, updated, deleted FROM voter
 ORDER BY id
 LIMIT ? OFFSET ?
 `
@@ -77,7 +89,13 @@ func (q *Queries) ListVoters(ctx context.Context, arg ListVotersParams) ([]Voter
 	var items []Voter
 	for rows.Next() {
 		var i Voter
-		if err := rows.Scan(&i.ID, &i.Zip); err != nil {
+		if err := rows.Scan(
+			&i.ID,
+			&i.Zip,
+			&i.Created,
+			&i.Updated,
+			&i.Deleted,
+		); err != nil {
 			return nil, err
 		}
 		items = append(items, i)
@@ -95,7 +113,7 @@ const updateVoter = `-- name: UpdateVoter :one
 UPDATE voter
 SET zip = ?
 WHERE id = ?
-RETURNING id, zip
+RETURNING id, zip, created, updated, deleted
 `
 
 type UpdateVoterParams struct {
@@ -106,7 +124,13 @@ type UpdateVoterParams struct {
 func (q *Queries) UpdateVoter(ctx context.Context, arg UpdateVoterParams) (Voter, error) {
 	row := q.db.QueryRowContext(ctx, updateVoter, arg.Zip, arg.ID)
 	var i Voter
-	err := row.Scan(&i.ID, &i.Zip)
+	err := row.Scan(
+		&i.ID,
+		&i.Zip,
+		&i.Created,
+		&i.Updated,
+		&i.Deleted,
+	)
 	return i, err
 }
 
@@ -115,7 +139,7 @@ INSERT INTO voter (id, zip)
 VALUES (?, ?)
 ON CONFLICT (id) DO UPDATE SET
     zip = excluded.zip
-RETURNING id, zip
+RETURNING id, zip, created, updated, deleted
 `
 
 type UpsertVoterParams struct {
@@ -126,6 +150,12 @@ type UpsertVoterParams struct {
 func (q *Queries) UpsertVoter(ctx context.Context, arg UpsertVoterParams) (Voter, error) {
 	row := q.db.QueryRowContext(ctx, upsertVoter, arg.ID, arg.Zip)
 	var i Voter
-	err := row.Scan(&i.ID, &i.Zip)
+	err := row.Scan(
+		&i.ID,
+		&i.Zip,
+		&i.Created,
+		&i.Updated,
+		&i.Deleted,
+	)
 	return i, err
 }

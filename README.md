@@ -16,7 +16,11 @@ tracking is handled on Sourcehut.
 
 ## Quickstart
 
-Install:
+The easiest way is to install [Nix](https://nixos.org/) and run `nix develop`. This will put you in a shell with everything you need.
+
+Type `make` to list available dev targets.
+
+Manual Install:
 - [go](https://go.dev/dl/)
 - [golangci-lint](https://golangci-lint.run/) - CI linter, but local
 - [python](https://www.python.org/downloads/)
@@ -29,8 +33,6 @@ Install:
 - [dbmate](https://github.com/amacneil/dbmate) - Tool for handling migrations
 - [entr](https://eradman.com/entrproject/) - For the `make watch` command
 - [ag](https://github.com/ggreer/the_silver_searcher) - For the `make watch` command
-
-Type `make` to list available dev targets.
 
 ## Contributing
 
@@ -73,10 +75,12 @@ Different things that need to be developed and how to do them
 
 ## TODO
 
-- [ ] update API tests
-- [ ] Ranked choice
+- [ ] Finish Nix for dev shell and building images
+- [ ] Add devops for dokku deployments with Caddy
+- [ ] Update timestamps in database during election initialization
+- [ ] Update documentation to reflect new API endpoints
+- [ ] Update API tests for concurrent elections
 - [ ] Multi member constituency methods
-- [ ] Concurrent elections
 
 ### TODO Later
 

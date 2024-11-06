@@ -1,6 +1,7 @@
 SHELL := /bin/bash
 
 CONFIG_DIR = ${HOME}/.config/go-vote
+DEFAULT_DATABASE_URL = go-vote.sqlite
 
 default: help
 
@@ -23,12 +24,12 @@ help:
 
 ## Run migrations on the database
 db/migrate:
-	dbmate --url "sqlite:${DATABASE_URL}" up
+	dbmate --url "sqlite:$(if $(DATABASE_URL),$(DATABASE_URL),$(DEFAULT_DATABASE_URL))" up
 	dbmate --url "sqlite:test.sqlite" up
 
 ## Rollback the previous migration
 db/rollback:
-	dbmate --url "sqlite:${DATABASE_URL}" down
+	dbmate --url "sqlite:$(if $(DATABASE_URL),$(DATABASE_URL),$(DEFAULT_DATABASE_URL))" down
 	dbmate --url "sqlite:test.sqlite" down
 
 ## Generate the structs and queries using sqlc. Results can be found in pkg/db
@@ -45,8 +46,8 @@ install:
 	@go clean
 	@go mod tidy
 	@echo "Installing..."
-	@go install
-	@echo Make sure to add alias go-vote=\$$GOPATH/bin/go-vote to your \~/.bashrc. Replacing GOPATH with your own
+	@CGO_ENABLED=1 go install
+	@echo Make sure to add go-vote=\$$GOPATH/bin/go-vote to your path.
 
 ## Run CI linting
 lint:

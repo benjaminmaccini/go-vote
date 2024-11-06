@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"git.sr.ht/~bmaccini/go-vote/pkg/db"
+	"git.sr.ht/~bmaccini/go-vote/pkg/utils"
 	. "git.sr.ht/~bmaccini/go-vote/pkg/utils"
 )
 
@@ -15,19 +16,25 @@ type SimpleMajority struct {
 	*db.Queries
 }
 
-func (sm *SimpleMajority) Init(candidates []Candidate, queries *db.Queries) error {
+func (sm *SimpleMajority) Init(candidates []Candidate, queries *db.Queries) (string, error) {
 	sm.Election = Election{
-		ID:   GetStringUUIDv7(),
-		Name: "Simple Majority",
+		ID:       GetStringUUIDv7(),
+		Name:     "Simple Majority",
+		Protocol: "simpleMajority",
+		Start:    time.Now(),
+		End:      time.Now().AddDate(0, 1, 0),
 	}
 	sm.Queries = queries
 
 	_, err := sm.Queries.CreateElection(context.Background(), db.CreateElectionParams{
-		ID:   sm.Election.ID,
-		Name: sm.Election.Name,
+		ID:       sm.Election.ID,
+		Name:     sm.Election.Name,
+		Protocol: sm.Protocol,
+		Start:    sm.Start.Format(utils.DATETIME_FORMAT),
+		End:      sm.End.Format(utils.DATETIME_FORMAT),
 	})
 	if err != nil {
-		return err
+		return "", err
 	}
 
 	for _, c := range candidates {
@@ -37,11 +44,11 @@ func (sm *SimpleMajority) Init(candidates []Candidate, queries *db.Queries) erro
 			ElectionID: sql.NullString{String: sm.Election.ID, Valid: true},
 		})
 		if err != nil {
-			return err
+			return "", err
 		}
 	}
 
-	return nil
+	return sm.ID, nil
 }
 
 func (sm *SimpleMajority) Cast(votes []Vote) error {
@@ -127,4 +134,44 @@ func (sm *SimpleMajority) ValidateVote(votes []Vote) (bool, error) {
 
 func (sm *SimpleMajority) ValidateVoter(voter Voter) (bool, error) {
 	return ValidateVoterExists(sm.Queries, voter)
+}
+
+func (sm *SimpleMajority) GetInfo() (ElectionInfo, error) {
+	// Get the election
+	election, err := sm.Queries.GetElection(context.Background(), sm.Election.ID)
+	if err != nil {
+		return ElectionInfo{}, err
+	}
+
+	// Get the candidates
+	candidatesDb, err := sm.Queries.GetCandidatesByElection(context.Background(), sql.NullString{String: sm.Election.ID, Valid: true})
+	if err != nil {
+		return ElectionInfo{}, err
+	}
+	var candidates []Candidate
+	for _, c := range candidatesDb {
+		candidates = append(candidates, Candidate{
+			ID:         c.ID,
+			Name:       c.Name,
+			ElectionID: c.ElectionID.String,
+		})
+	}
+
+	start, err := time.Parse(utils.DATETIME_FORMAT, election.Start)
+	if err != nil {
+		return ElectionInfo{}, err
+	}
+	end, err := time.Parse(utils.DATETIME_FORMAT, election.End)
+	if err != nil {
+		return ElectionInfo{}, err
+	}
+
+	return ElectionInfo{
+		ID:         election.ID,
+		Name:       election.Name,
+		Candidates: candidates,
+		Protocol:   election.Protocol,
+		Start:      start,
+		End:        end,
+	}, nil
 }
