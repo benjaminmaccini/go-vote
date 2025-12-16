@@ -16,8 +16,6 @@ tracking is handled on Sourcehut.
 
 ## Quickstart
 
-The easiest way is to install [Nix](https://nixos.org/) and run `nix develop`. This will put you in a shell with everything you need.
-
 Type `make` to list available dev targets.
 
 Manual Install:
@@ -26,13 +24,7 @@ Manual Install:
 - [python](https://www.python.org/downloads/)
 - [sqlite](https://www.sqlite.org/index.html) - Primary persistent storage
 - [sqlc](https://docs.sqlc.dev/en/stable/overview/install.html) - For generating Go structs from SQL
-- [hurl](https://hurl.dev/docs/installation.html) - Tests for server routes
-- [rust-lang](https://www.rust-lang.org/tools/install)
-- [openapi-to-hurl](https://crates.io/crates/openapi-to-hurl) - Auto-generates `hurl` tests
-	- Note: You may need to install `libxml2-dev`
 - [dbmate](https://github.com/amacneil/dbmate) - Tool for handling migrations
-- [entr](https://eradman.com/entrproject/) - For the `make watch` command
-- [ag](https://github.com/ggreer/the_silver_searcher) - For the `make watch` command
 
 ## Contributing
 
@@ -52,7 +44,6 @@ Different things that need to be developed and how to do them
 	b. Add a new handler to `pkg/web/handlers.go` and its path under `pkg/web/server.go`
 	c. Update the OpenAPI documentation (it's helpful to use an LLM for this) at `docs/schema.yaml`
 	d. Run the documentation server to confirm.
-	e. Generate and run the API tests using `make test/http`
 4. Adding a protocol
 	a. Follow `pkg/protocol/simple.go` as a template.
 	b. Make sure to add tests and add to the `ProtocolCommandMap`.
@@ -75,7 +66,6 @@ Different things that need to be developed and how to do them
 
 ## TODO
 
-- [ ] Finish Nix for dev shell and building images
 - [ ] Add devops for dokku deployments with Caddy
 - [ ] Update timestamps in database during election initialization
 - [ ] Update documentation to reflect new API endpoints

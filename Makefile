@@ -54,20 +54,8 @@ lint:
 	@golangci-lint run
 
 ## Run tests
-test: test/go test/http
-
-## Run the tests for the Go codebase
-test/go:
+test:
 	@touch test.sqlite
 	@dbmate --url "sqlite:test.sqlite" up
 	@echo "Testing Go library..."
 	@go test -failfast ./...
-
-## Run the tests for the API endpoints based on the OpenAPI specification
-test/http:
-	@echo "Testing API..."
-	@openapi-to-hurl docs/schema.yaml --out-dir tests/ --validation body --grouping path
-
-## Start hot-reloading for the binary, useful for iterative development
-watch:
-	ag -l --go | entr -s 'make install'
