@@ -25,8 +25,8 @@ CREATE TABLE IF NOT EXISTS candidate (
 CREATE TABLE IF NOT EXISTS voter (
     id TEXT PRIMARY KEY,
     zip TEXT,
-    created DATETIME NOT NULL,
-    updated DATETIME NOT NULL,
+    created DATETIME NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+    updated DATETIME NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
     deleted DATETIME
 );
 

@@ -54,6 +54,7 @@ type Voter struct {
 var ProtocolCommandMap = map[string]Protocol{
 	"simpleMajority": new(SimpleMajority),
 	"rankedChoice":   new(RankedChoice),
+	"condorcet":      new(Condorcet),
 }
 
 type Protocol interface {
