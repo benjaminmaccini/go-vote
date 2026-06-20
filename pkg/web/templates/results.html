@@ -1,0 +1,18 @@
+{{define "content"}}
+<h2>Results</h2>
+<p class="subtitle">Interim results.</p>
+
+<div class="results-grid">
+  {{range .Elections}}
+  <div class="result-card">
+    <h3>{{.ProtocolLabel}}</h3>
+    <ol>
+      {{range .Candidates}}
+      <li>{{.Name}}<span class="score">{{.Score}}</span></li>
+      {{end}}
+    </ol>
+    <p class="hint">{{.Hint}}</p>
+  </div>
+  {{end}}
+</div>
+{{end}}

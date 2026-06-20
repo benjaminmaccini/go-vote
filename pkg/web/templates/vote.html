@@ -1,0 +1,61 @@
+{{define "content"}}
+<div class="progress">
+  {{range .Progress}}
+    <span class="{{.Class}}">{{.Label}}</span>
+  {{end}}
+</div>
+
+<h2>{{.Info.Name}}</h2>
+<p class="subtitle">
+  {{if eq .Info.Protocol "simpleMajority"}}Choose one candidate.
+  {{else if eq .Info.Protocol "rankedChoice"}}Rank all candidates — 1 is your top choice. Each rank used exactly once.
+  {{else}}Rank all candidates — 1 is your top choice. Each rank used exactly once.
+  {{end}}
+</p>
+
+{{if .Error}}
+<p class="error">{{.Error}}</p>
+{{end}}
+
+<form method="POST" action="/vote/{{.Info.ID}}">
+  {{if eq .Info.Protocol "simpleMajority"}}
+  <fieldset>
+    <legend>Your choice</legend>
+    <div class="choice-list">
+      {{range .Info.Candidates}}
+      <label>
+        <input type="radio" name="candidate" value="{{.ID}}" required>
+        {{.Name}}
+      </label>
+      {{end}}
+    </div>
+  </fieldset>
+
+  {{else}}
+  <fieldset>
+    <legend>Your ranking</legend>
+    <table class="rank-table">
+      <tbody>
+        {{range .Info.Candidates}}
+        <tr>
+          <td>{{.Name}}</td>
+          <td>
+            <input
+              type="number"
+              name="rank_{{.ID}}"
+              min="1"
+              max="{{len $.Info.Candidates}}"
+              placeholder="—"
+              required
+            >
+          </td>
+        </tr>
+        {{end}}
+      </tbody>
+    </table>
+  </fieldset>
+  {{end}}
+
+  <button type="submit">Cast vote</button>
+</form>
+{{end}}

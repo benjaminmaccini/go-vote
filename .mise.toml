@@ -1,0 +1,39 @@
+[env]
+DATABASE_URL = "go-vote.sqlite"
+CGO_ENABLED = "1"
+
+[tools]
+sqlc = "1.31.1"
+staticcheck = "2026.1"
+sqlite = "3.45.3"
+
+[tasks.install]
+description = "Build and install the go-vote binary"
+run = [
+    "go clean",
+    "go mod tidy",
+    "go install",
+]
+
+[tasks."db:init"]
+description = "Create the database from schema"
+run = [
+    "rm -f ${DATABASE_URL}",
+    "sqlite3 ${DATABASE_URL} < db/schema.sql",
+]
+
+[tasks."db:generate"]
+description = "Generate Go structs from SQL using sqlc"
+run = "sqlc generate"
+
+[tasks.lint]
+description = "Run static analysis"
+run = "staticcheck ./..."
+
+[tasks.test]
+description = "Run tests"
+run = [
+    "rm -f test.sqlite",
+    "sqlite3 test.sqlite < db/schema.sql",
+    "go test -failfast ./...",
+]
