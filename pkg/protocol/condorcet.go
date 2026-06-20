@@ -6,9 +6,8 @@ import (
 	"fmt"
 	"time"
 
-	"git.sr.ht/~bmaccini/go-vote/pkg/db"
-	"git.sr.ht/~bmaccini/go-vote/pkg/utils"
-	. "git.sr.ht/~bmaccini/go-vote/pkg/utils"
+	"github.com/benjaminmaccini/go-vote/pkg/db"
+	"github.com/benjaminmaccini/go-vote/pkg/utils"
 )
 
 type Condorcet struct {
@@ -18,7 +17,7 @@ type Condorcet struct {
 
 func (c *Condorcet) Init(candidates []Candidate, queries *db.Queries) (string, error) {
 	c.Election = Election{
-		ID:       GetStringUUIDv7(),
+		ID:       utils.GetStringUUIDv7(),
 		Name:     "Condorcet",
 		Protocol: "condorcet",
 		Start:    time.Now(),
@@ -83,21 +82,9 @@ func (c *Condorcet) ValidateVote(votes []Vote) (bool, error) {
 	voterIDs := []string{}
 
 	// Check the number of votes matches the number of candidates
-	candidates := []db.Candidate{}
-	var offset int64 = 0
-	for {
-		cs, err := c.Queries.ListCandidates(context.Background(), db.ListCandidatesParams{
-			Limit:  PAGING_LIMIT,
-			Offset: offset,
-		})
-		if err != nil {
-			return false, fmt.Errorf("error listing candidates: %w", err)
-		}
-		if len(cs) == 0 {
-			break
-		}
-		candidates = append(candidates, cs...)
-		offset += PAGING_LIMIT
+	candidates, err := c.Queries.GetCandidatesByElection(context.Background(), sql.NullString{String: c.Election.ID, Valid: true})
+	if err != nil {
+		return false, fmt.Errorf("error listing candidates: %w", err)
 	}
 	if len(votes) != len(candidates) {
 		return false, fmt.Errorf("Condorcet: number of votes does not match number of candidates")
@@ -132,7 +119,7 @@ func (c *Condorcet) ValidateVote(votes []Vote) (bool, error) {
 	}
 
 	// Next check to make sure the person hasn't voted previously
-	_, err := c.Queries.GetVoterByIdIfVoted(context.Background(), db.GetVoterByIdIfVotedParams{
+	_, err = c.Queries.GetVoterByIdIfVoted(context.Background(), db.GetVoterByIdIfVotedParams{
 		ID:         votes[0].VoterID,
 		ElectionID: votes[0].ElectionID,
 	})
@@ -190,13 +177,14 @@ func (c *Condorcet) GetInfo() (ElectionInfo, error) {
 }
 
 func (c *Condorcet) Results() (map[string]float64, error) {
-	// Fetch all votes from database
+	// Fetch all votes for this election
 	votes := []db.Vote{}
 	var offset int64 = 0
 	for {
-		vs, err := c.Queries.ListVotes(context.Background(), db.ListVotesParams{
-			Limit:  PAGING_LIMIT,
-			Offset: offset,
+		vs, err := c.Queries.ListVotesByElection(context.Background(), db.ListVotesByElectionParams{
+			ElectionID: c.Election.ID,
+			Limit:      utils.PAGING_LIMIT,
+			Offset:     offset,
 		})
 		if err != nil {
 			return nil, fmt.Errorf("error listing votes: %w", err)
@@ -205,25 +193,13 @@ func (c *Condorcet) Results() (map[string]float64, error) {
 			break
 		}
 		votes = append(votes, vs...)
-		offset += PAGING_LIMIT
+		offset += utils.PAGING_LIMIT
 	}
 
-	// Get all candidates
-	candidatesDb := []db.Candidate{}
-	offset = 0
-	for {
-		cs, err := c.Queries.ListCandidates(context.Background(), db.ListCandidatesParams{
-			Limit:  PAGING_LIMIT,
-			Offset: offset,
-		})
-		if err != nil {
-			return nil, fmt.Errorf("error listing candidates: %w", err)
-		}
-		if len(cs) == 0 {
-			break
-		}
-		candidatesDb = append(candidatesDb, cs...)
-		offset += PAGING_LIMIT
+	// Get candidates for this election
+	candidatesDb, err := c.Queries.GetCandidatesByElection(context.Background(), sql.NullString{String: c.Election.ID, Valid: true})
+	if err != nil {
+		return nil, fmt.Errorf("error listing candidates: %w", err)
 	}
 
 	// Build list of candidate IDs

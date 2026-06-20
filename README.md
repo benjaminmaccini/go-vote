@@ -11,20 +11,20 @@ go-vote serve --candidate alice --candidate bob --protocol simpleMajority
 
 # Contributing
 
-This repository is officially hosted on [Sourcehut](https://git.sr.ht/~bmaccini/go-vote), mirrored on [Github](https://github.com/benjaminmaccini/go-vote). All issue
-tracking is handled on Sourcehut.
+This repository is hosted on [Github](https://github.com/benjaminmaccini/go-vote).
 
 ## Quickstart
 
-Type `make` to list available dev targets.
+Install [mise](https://mise.jdx.dev/getting-started.html), then from the project root:
 
-Manual Install:
-- [go](https://go.dev/dl/)
-- [golangci-lint](https://golangci-lint.run/) - CI linter, but local
-- [python](https://www.python.org/downloads/)
-- [sqlite](https://www.sqlite.org/index.html) - Primary persistent storage
-- [sqlc](https://docs.sqlc.dev/en/stable/overview/install.html) - For generating Go structs from SQL
-- [dbmate](https://github.com/amacneil/dbmate) - Tool for handling migrations
+```bash
+mise install        # installs sqlc, staticcheck, sqlite
+mise run install    # builds and installs the go-vote binary
+```
+
+Run `mise tasks` to list all available dev tasks.
+
+You will also need [go](https://go.dev/dl/) (≥ 1.23) and the system sqlite3 headers (provided by Xcode Command Line Tools on macOS) for CGO.
 
 ## Contributing
 
@@ -34,16 +34,13 @@ Different things that need to be developed and how to do them
 
 1. SQL Queries
 	a. Edit `db/query.sql` and add it.
-	b. Run `make db/generate`
-2. SQL Migrations
-	a. `dbmate new name_of_my_migration`
-	b. Edit file in `db/migrations/<whatever_new_file_was_created>.sql`
-	c. `make db/migrate`
+	b. Run `mise run db:generate`
+2. Database
+	a. Edit `db/schema.sql` directly.
+	b. Run `mise run db:init` to (re)create the database.
 3. API Endpoint
 	a. Add API request and response payload to `pkg/web/api.go`
 	b. Add a new handler to `pkg/web/handlers.go` and its path under `pkg/web/server.go`
-	c. Update the OpenAPI documentation (it's helpful to use an LLM for this) at `docs/schema.yaml`
-	d. Run the documentation server to confirm.
 4. Adding a protocol
 	a. Follow `pkg/protocol/simple.go` as a template.
 	b. Make sure to add tests and add to the `ProtocolCommandMap`.
@@ -66,9 +63,7 @@ Different things that need to be developed and how to do them
 
 ## TODO
 
-- [ ] Add devops for dokku deployments with Caddy
 - [ ] Update timestamps in database during election initialization
-- [ ] Update documentation to reflect new API endpoints
 - [ ] Update API tests for concurrent elections
 - [ ] Multi member constituency methods
 

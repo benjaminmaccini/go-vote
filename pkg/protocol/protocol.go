@@ -3,7 +3,7 @@ package protocol
 import (
 	"time"
 
-	"git.sr.ht/~bmaccini/go-vote/pkg/db"
+	"github.com/benjaminmaccini/go-vote/pkg/db"
 )
 
 type Candidate struct {

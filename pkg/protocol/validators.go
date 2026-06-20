@@ -4,7 +4,7 @@ import (
 	"context"
 	"database/sql"
 
-	"git.sr.ht/~bmaccini/go-vote/pkg/db"
+	"github.com/benjaminmaccini/go-vote/pkg/db"
 )
 
 func ValidateVoterExists(q *db.Queries, voter Voter) (bool, error) {

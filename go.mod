@@ -1,4 +1,4 @@
-module git.sr.ht/~bmaccini/go-vote
+module github.com/benjaminmaccini/go-vote
 
 go 1.23
 

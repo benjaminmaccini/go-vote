@@ -6,9 +6,8 @@ import (
 	"fmt"
 	"time"
 
-	"git.sr.ht/~bmaccini/go-vote/pkg/db"
-	"git.sr.ht/~bmaccini/go-vote/pkg/utils"
-	. "git.sr.ht/~bmaccini/go-vote/pkg/utils"
+	"github.com/benjaminmaccini/go-vote/pkg/db"
+	"github.com/benjaminmaccini/go-vote/pkg/utils"
 )
 
 type RankedChoice struct {
@@ -18,7 +17,7 @@ type RankedChoice struct {
 
 func (sm *RankedChoice) Init(candidates []Candidate, queries *db.Queries) (string, error) {
 	sm.Election = Election{
-		ID:       GetStringUUIDv7(),
+		ID:       utils.GetStringUUIDv7(),
 		Name:     "RankedChoice",
 		Protocol: "rankedChoice",
 		Start:    time.Now(),
@@ -72,9 +71,10 @@ func (sm *RankedChoice) Results() (map[string]float64, error) {
 	votes := []db.Vote{}
 	var offset int64 = 0
 	for {
-		vs, err := sm.Queries.ListVotes(context.Background(), db.ListVotesParams{
-			Limit:  PAGING_LIMIT,
-			Offset: offset,
+		vs, err := sm.Queries.ListVotesByElection(context.Background(), db.ListVotesByElectionParams{
+			ElectionID: sm.Election.ID,
+			Limit:      utils.PAGING_LIMIT,
+			Offset:     offset,
 		})
 		if err != nil {
 			return nil, fmt.Errorf("error listing votes: %w", err)
@@ -83,7 +83,7 @@ func (sm *RankedChoice) Results() (map[string]float64, error) {
 			break
 		}
 		votes = append(votes, vs...)
-		offset += PAGING_LIMIT
+		offset += utils.PAGING_LIMIT
 	}
 
 	totals := make(map[string]float64)
@@ -111,21 +111,9 @@ func (sm *RankedChoice) ValidateVote(votes []Vote) (bool, error) {
 	voterIDs := []string{}
 
 	// Check the number of votes matches the number of candidates
-	candidates := []db.Candidate{}
-	var offset int64 = 0
-	for {
-		cs, err := sm.Queries.ListCandidates(context.Background(), db.ListCandidatesParams{
-			Limit:  PAGING_LIMIT,
-			Offset: offset,
-		})
-		if err != nil {
-			return false, fmt.Errorf("error listing candidates: %w", err)
-		}
-		if len(cs) == 0 {
-			break
-		}
-		candidates = append(candidates, cs...)
-		offset += PAGING_LIMIT
+	candidates, err := sm.Queries.GetCandidatesByElection(context.Background(), sql.NullString{String: sm.Election.ID, Valid: true})
+	if err != nil {
+		return false, fmt.Errorf("error listing candidates: %w", err)
 	}
 	if len(votes) != len(candidates) {
 		return false, fmt.Errorf("RankedChoice: number of votes does not match number of candidates")
@@ -156,11 +144,11 @@ func (sm *RankedChoice) ValidateVote(votes []Vote) (bool, error) {
 	// First check that all votes come from the same voter
 	valid := utils.AllEqual[string](voterIDs)
 	if !valid {
-		return false, fmt.Errorf("All votes must come from the same voter")
+		return false, fmt.Errorf("all votes must come from the same voter")
 	}
 
 	// Next check to make sure the person hasn't voted previously
-	_, err := sm.Queries.GetVoterByIdIfVoted(context.Background(), db.GetVoterByIdIfVotedParams{ID: votes[0].VoterID, ElectionID: votes[0].ElectionID})
+	_, err = sm.Queries.GetVoterByIdIfVoted(context.Background(), db.GetVoterByIdIfVotedParams{ID: votes[0].VoterID, ElectionID: votes[0].ElectionID})
 	if err == nil {
 		return false, fmt.Errorf("voter has already cast a vote")
 	}

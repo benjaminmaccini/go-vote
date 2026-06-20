@@ -4,8 +4,8 @@ import (
 	"context"
 	"testing"
 
-	"git.sr.ht/~bmaccini/go-vote/pkg/db"
-	. "git.sr.ht/~bmaccini/go-vote/pkg/utils"
+	"github.com/benjaminmaccini/go-vote/pkg/db"
+	. "github.com/benjaminmaccini/go-vote/pkg/utils"
 
 	"github.com/stretchr/testify/assert"
 )
@@ -82,7 +82,7 @@ func TestSimpleMajorityValidate(t *testing.T) {
 	assert.Equal(t, err, nil, "")
 
 	// Multiple vote in the payload
-	valid, err := election.ValidateVote([]Vote{
+	valid, _ := election.ValidateVote([]Vote{
 		{
 			ID:          GetStringUUIDv7(),
 			CandidateID: bob.ID,
@@ -101,7 +101,7 @@ func TestSimpleMajorityValidate(t *testing.T) {
 	assert.Equal(t, valid, false, "")
 
 	// Candidate doesn't exist
-	valid, err = election.ValidateVote([]Vote{{
+	valid, _ = election.ValidateVote([]Vote{{
 		ID:          GetStringUUIDv7(),
 		CandidateID: GetStringUUIDv7(),
 		VoterID:     voter.ID,
@@ -111,7 +111,7 @@ func TestSimpleMajorityValidate(t *testing.T) {
 	assert.Equal(t, valid, false, "")
 
 	// Wrong election
-	valid, err = election.ValidateVote([]Vote{{
+	valid, _ = election.ValidateVote([]Vote{{
 		ID:          GetStringUUIDv7(),
 		CandidateID: alice.ID,
 		VoterID:     voter.ID,
@@ -128,10 +128,10 @@ func TestSimpleMajorityValidate(t *testing.T) {
 		Rank:        1,
 		ElectionID:  election.ID,
 	}}
-	valid, err = election.ValidateVote(votes)
+	valid, _ = election.ValidateVote(votes)
 	assert.Equal(t, valid, true, "")
 	err = election.Cast(votes)
 	assert.Equal(t, err, nil, "")
-	valid, err = election.ValidateVote(votes)
+	valid, _ = election.ValidateVote(votes)
 	assert.Equal(t, valid, false, "")
 }

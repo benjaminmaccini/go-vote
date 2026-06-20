@@ -4,8 +4,8 @@ import (
 	"context"
 	"testing"
 
-	"git.sr.ht/~bmaccini/go-vote/pkg/db"
-	. "git.sr.ht/~bmaccini/go-vote/pkg/utils"
+	"github.com/benjaminmaccini/go-vote/pkg/db"
+	. "github.com/benjaminmaccini/go-vote/pkg/utils"
 
 	"github.com/stretchr/testify/assert"
 )

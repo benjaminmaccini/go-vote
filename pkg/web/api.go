@@ -3,7 +3,7 @@ package web
 import (
 	"time"
 
-	"git.sr.ht/~bmaccini/go-vote/pkg/protocol"
+	"github.com/benjaminmaccini/go-vote/pkg/protocol"
 )
 
 type VoteRequest struct {

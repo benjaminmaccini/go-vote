@@ -3,7 +3,7 @@ package cmd
 import (
 	"os"
 
-	. "git.sr.ht/~bmaccini/go-vote/pkg/utils"
+	"github.com/benjaminmaccini/go-vote/pkg/utils"
 
 	"github.com/urfave/cli/v2"
 )
@@ -46,8 +46,8 @@ var app = &cli.App{
 }
 
 func Execute() {
-	InitLogger(logLevel)
+	utils.InitLogger(logLevel)
 	if err := app.Run(os.Args); err != nil {
-		Logger.Fatal("", err)
+		utils.Logger.Fatal("", err)
 	}
 }

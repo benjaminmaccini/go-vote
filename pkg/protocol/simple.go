@@ -6,9 +6,8 @@ import (
 	"fmt"
 	"time"
 
-	"git.sr.ht/~bmaccini/go-vote/pkg/db"
-	"git.sr.ht/~bmaccini/go-vote/pkg/utils"
-	. "git.sr.ht/~bmaccini/go-vote/pkg/utils"
+	"github.com/benjaminmaccini/go-vote/pkg/db"
+	"github.com/benjaminmaccini/go-vote/pkg/utils"
 )
 
 type SimpleMajority struct {
@@ -18,7 +17,7 @@ type SimpleMajority struct {
 
 func (sm *SimpleMajority) Init(candidates []Candidate, queries *db.Queries) (string, error) {
 	sm.Election = Election{
-		ID:       GetStringUUIDv7(),
+		ID:       utils.GetStringUUIDv7(),
 		Name:     "Simple Majority",
 		Protocol: "simpleMajority",
 		Start:    time.Now(),
@@ -71,9 +70,10 @@ func (sm *SimpleMajority) Results() (map[string]float64, error) {
 	votes := []db.Vote{}
 	var offset int64 = 0
 	for {
-		vs, err := sm.Queries.ListVotes(context.Background(), db.ListVotesParams{
-			Limit:  PAGING_LIMIT,
-			Offset: offset,
+		vs, err := sm.Queries.ListVotesByElection(context.Background(), db.ListVotesByElectionParams{
+			ElectionID: sm.Election.ID,
+			Limit:      utils.PAGING_LIMIT,
+			Offset:     offset,
 		})
 		if err != nil {
 			return nil, fmt.Errorf("error listing votes: %w", err)
@@ -82,7 +82,7 @@ func (sm *SimpleMajority) Results() (map[string]float64, error) {
 			break
 		}
 		votes = append(votes, vs...)
-		offset += PAGING_LIMIT
+		offset += utils.PAGING_LIMIT
 	}
 
 	totals := make(map[string]float64)
@@ -105,7 +105,7 @@ func (sm *SimpleMajority) SetID(id string) {
 
 func (sm *SimpleMajority) ValidateVote(votes []Vote) (bool, error) {
 	if len(votes) != 1 {
-		return false, fmt.Errorf("Simple Majority elections only accept single votes")
+		return false, fmt.Errorf("simple majority elections only accept single votes")
 	}
 
 	vote := votes[0]

@@ -4,8 +4,8 @@ import (
 	"context"
 	"testing"
 
-	"git.sr.ht/~bmaccini/go-vote/pkg/db"
-	. "git.sr.ht/~bmaccini/go-vote/pkg/utils"
+	"github.com/benjaminmaccini/go-vote/pkg/db"
+	. "github.com/benjaminmaccini/go-vote/pkg/utils"
 
 	"github.com/stretchr/testify/assert"
 )
@@ -143,7 +143,7 @@ func TestRankedChoiceBadVotes(t *testing.T) {
 	// All candidates accounted for
 	voter := Voter{ID: GetStringUUIDv7()}
 	q.CreateVoter(context.Background(), db.CreateVoterParams{ID: voter.ID})
-	valid, err := election.ValidateVote([]Vote{
+	valid, _ := election.ValidateVote([]Vote{
 		{
 			ID:          GetStringUUIDv7(),
 			CandidateID: bob.ID,
@@ -171,7 +171,7 @@ func TestRankedChoiceBadVotes(t *testing.T) {
 	// Not too many votes
 	voter = Voter{ID: GetStringUUIDv7()}
 	q.CreateVoter(context.Background(), db.CreateVoterParams{ID: voter.ID})
-	valid, err = election.ValidateVote([]Vote{
+	valid, _ = election.ValidateVote([]Vote{
 		{
 			ID:          GetStringUUIDv7(),
 			CandidateID: alice.ID,
@@ -206,7 +206,7 @@ func TestRankedChoiceBadVotes(t *testing.T) {
 	// Not too little votes
 	voter = Voter{ID: GetStringUUIDv7()}
 	q.CreateVoter(context.Background(), db.CreateVoterParams{ID: voter.ID})
-	valid, err = election.ValidateVote([]Vote{
+	valid, _ = election.ValidateVote([]Vote{
 		{
 			ID:          GetStringUUIDv7(),
 			CandidateID: alice.ID,
@@ -227,7 +227,7 @@ func TestRankedChoiceBadVotes(t *testing.T) {
 	// Ranks are complete based on number of candidates
 	voter = Voter{ID: GetStringUUIDv7()}
 	q.CreateVoter(context.Background(), db.CreateVoterParams{ID: voter.ID})
-	valid, err = election.ValidateVote([]Vote{
+	valid, _ = election.ValidateVote([]Vote{
 		{
 			ID:          GetStringUUIDv7(),
 			CandidateID: alice.ID,
@@ -255,7 +255,7 @@ func TestRankedChoiceBadVotes(t *testing.T) {
 	// Ranks are not redundant
 	voter = Voter{ID: GetStringUUIDv7()}
 	q.CreateVoter(context.Background(), db.CreateVoterParams{ID: voter.ID})
-	valid, err = election.ValidateVote([]Vote{
+	valid, _ = election.ValidateVote([]Vote{
 		{
 			ID:          GetStringUUIDv7(),
 			CandidateID: alice.ID,
@@ -283,7 +283,7 @@ func TestRankedChoiceBadVotes(t *testing.T) {
 	// Votes come from a different voter
 	voter = Voter{ID: GetStringUUIDv7()}
 	q.CreateVoter(context.Background(), db.CreateVoterParams{ID: voter.ID})
-	valid, err = election.ValidateVote([]Vote{
+	valid, _ = election.ValidateVote([]Vote{
 		{
 			ID:          GetStringUUIDv7(),
 			CandidateID: alice.ID,
@@ -334,10 +334,10 @@ func TestRankedChoiceBadVotes(t *testing.T) {
 			ElectionID:  election.ID,
 		},
 	}
-	valid, err = election.ValidateVote(votes)
+	valid, _ = election.ValidateVote(votes)
 	assert.Equal(t, valid, true, "")
 	// We must cast the votes in order to fail
-	err = election.Cast(votes)
-	valid, err = election.ValidateVote(votes)
+	_ = election.Cast(votes)
+	valid, _ = election.ValidateVote(votes)
 	assert.Equal(t, valid, false, "")
 }
